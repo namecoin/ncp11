@@ -43,7 +43,7 @@ func (b *ModuleNamecoin) Info() (pkcs11.Info, error) {
 		CryptokiVersion:    pkcs11.Version{2, 20},
 		ManufacturerID:     "The Namecoin Project",
 		Flags:              0,
-		LibraryDescription: "Namecoin TLS Certificate Trust",
+		LibraryDescription: "Namecoin X.509 Certificate Trust",
 		LibraryVersion:     ncp11Version,
 	}
 	return info, nil

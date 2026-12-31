@@ -143,12 +143,12 @@ func (b *BackendNamecoinPositive) QueryAll() ([]*p11trustmod.CertificateData, er
 }
 
 func (b *BackendNamecoinPositive) queryPkixName(name *pkix.Name) ([]*p11trustmod.CertificateData, error) {
-	if strings.HasPrefix(name.SerialNumber, "Namecoin TLS Certificate") {
+	if strings.HasPrefix(name.SerialNumber, "Namecoin X.509 Certificate") {
 		stapled := map[string]string{}
 
-		stapledHeader := "Namecoin TLS Certificate\n\nStapled: "
+		stapledHeader := "Namecoin X.509 Certificate\n\nStapled: "
 
-		if name.SerialNumber == "Namecoin TLS Certificate" {
+		if name.SerialNumber == "Namecoin X.509 Certificate" {
 			stapled = nil
 		} else if strings.HasPrefix(name.SerialNumber, stapledHeader) {
 			stapledStr := strings.TrimPrefix(name.SerialNumber, stapledHeader)

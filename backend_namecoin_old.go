@@ -101,7 +101,7 @@ func NewBackendNamecoin() *BackendNamecoin {
 
 	return &BackendNamecoin{
 		manufacturer: "Namecoin",
-		description: "Namecoin TLS Certificate Trust",
+		description: "Namecoin X.509 Certificate Trust",
 		version: pkcs11.Version{0, 0},
 		slotPositive: 0,
 		sessions: map[pkcs11.SessionHandle]*session{},
@@ -800,7 +800,7 @@ func (b *BackendNamecoin) FindObjectsInit(sh pkcs11.SessionHandle, temp []*pkcs1
 					var dn2 pkix.Name
 					dn2.FillFromRDNSequence(&dn1)
 
-					if dn2.SerialNumber == "Namecoin TLS Certificate" && strings.HasSuffix(dn2.CommonName, "TLD Exclusion CA") {
+					if dn2.SerialNumber == "Namecoin X.509 Certificate" && strings.HasSuffix(dn2.CommonName, "TLD Exclusion CA") {
 						if temp[i+1].Type == pkcs11.CKA_SERIAL_NUMBER {
 							originalIssuer, originalSerial := b.originalIssuerAndSerialFromNewSerial(temp[i+1].Value)
 
@@ -856,7 +856,7 @@ func (b *BackendNamecoin) FindObjectsInit(sh pkcs11.SessionHandle, temp []*pkcs1
 			var dn2 pkix.Name
 			dn2.FillFromRDNSequence(&dn1)
 
-			if dn2.SerialNumber == "Namecoin TLS Certificate" {
+			if dn2.SerialNumber == "Namecoin X.509 Certificate" {
 				domain = dn2.CommonName
 
 				log.Printf("Issuer/Subject CommonName: %s\n", domain)
@@ -874,13 +874,13 @@ func (b *BackendNamecoin) FindObjectsInit(sh pkcs11.SessionHandle, temp []*pkcs1
 
 			recognizedTemplate = true
 
-			if cert.Subject.SerialNumber == "Namecoin TLS Certificate" {
+			if cert.Subject.SerialNumber == "Namecoin X.509 Certificate" {
 				domain = cert.Subject.CommonName
 
 				log.Printf("Value Subject CommonName: %s\n", domain)
 
 				foundName = true
-			} else if cert.Issuer.SerialNumber == "Namecoin TLS Certificate" {
+			} else if cert.Issuer.SerialNumber == "Namecoin X.509 Certificate" {
 				domain = cert.Issuer.CommonName
 
 				log.Printf("Value Issuer CommonName: %s\n", domain)

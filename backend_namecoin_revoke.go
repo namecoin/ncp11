@@ -100,7 +100,7 @@ func (b *BackendNamecoinRevoke) QueryIssuerSerial(issuer *pkix.Name, serial *big
 		return []*p11trustmod.CertificateData{}, nil
 	}
 
-	if !strings.HasPrefix(issuer.SerialNumber, "Namecoin TLS Certificate") {
+	if !strings.HasPrefix(issuer.SerialNumber, "Namecoin X.509 Certificate") {
 		return []*p11trustmod.CertificateData{}, nil
 	}
 
