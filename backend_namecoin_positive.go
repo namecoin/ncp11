@@ -143,39 +143,39 @@ func (b *BackendNamecoinPositive) QueryAll() ([]*p11trustmod.CertificateData, er
 }
 
 func (b *BackendNamecoinPositive) queryPkixName(name *pkix.Name) ([]*p11trustmod.CertificateData, error) {
-	if strings.HasPrefix(name.SerialNumber, "Namecoin X.509 Certificate") {
-		stapled := map[string]string{}
+	if !strings.HasPrefix(name.SerialNumber, "Namecoin X.509 Certificate") {
+		return []*p11trustmod.CertificateData{}, nil
+	}
 
-		stapledHeader := "Namecoin X.509 Certificate\n\nStapled: "
+	stapled := map[string]string{}
 
-		switch {
-		case name.SerialNumber == "Namecoin X.509 Certificate":
-			stapled = nil
-		case strings.HasPrefix(name.SerialNumber, stapledHeader):
-			stapledStr := strings.TrimPrefix(name.SerialNumber, stapledHeader)
+	stapledHeader := "Namecoin X.509 Certificate\n\nStapled: "
 
-			err := json.Unmarshal([]byte(stapledStr), &stapled)
-			if err != nil {
-				if b.trace && b.traceSensitive {
-					log.Printf("ncp11 positive: PKIX SerialNumber stapled data failed to unmarshal (%s), CommonName: %s\n", err, name.CommonName)
-				}
-				return []*p11trustmod.CertificateData{}, nil
-			}
-		default:
+	switch {
+	case name.SerialNumber == "Namecoin X.509 Certificate":
+		stapled = nil
+	case strings.HasPrefix(name.SerialNumber, stapledHeader):
+		stapledStr := strings.TrimPrefix(name.SerialNumber, stapledHeader)
+
+		err := json.Unmarshal([]byte(stapledStr), &stapled)
+		if err != nil {
 			if b.trace && b.traceSensitive {
-				log.Printf("ncp11 positive: PKIX SerialNumber had unexpected form, CommonName: %s\n", name.CommonName)
+				log.Printf("ncp11 positive: PKIX SerialNumber stapled data failed to unmarshal (%s), CommonName: %s\n", err, name.CommonName)
 			}
 			return []*p11trustmod.CertificateData{}, nil
 		}
-
+	default:
 		if b.trace && b.traceSensitive {
-			log.Printf("ncp11 positive: PKIX SerialNumber matched handler whitelist, CommonName: %s\n", name.CommonName)
+			log.Printf("ncp11 positive: PKIX SerialNumber had unexpected form, CommonName: %s\n", name.CommonName)
 		}
-
-		return b.queryCommonName(name.CommonName, stapled)
+		return []*p11trustmod.CertificateData{}, nil
 	}
 
-	return []*p11trustmod.CertificateData{}, nil
+	if b.trace && b.traceSensitive {
+		log.Printf("ncp11 positive: PKIX SerialNumber matched handler whitelist, CommonName: %s\n", name.CommonName)
+	}
+
+	return b.queryCommonName(name.CommonName, stapled)
 }
 
 func (b *BackendNamecoinPositive) queryCommonName(name string, stapled map[string]string) ([]*p11trustmod.CertificateData, error) {
