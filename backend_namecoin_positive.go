@@ -43,17 +43,17 @@ func NewBackendNamecoinPositive() (p11trustmod.Backend, error) {
 	// Default to false because builtin status causes Certificate Transparency
 	// errors in Firefox 135+. If we start getting reports of other TLS clients
 	// that prefer true, we can maybe try user-agent sniffing.
-	builtin := false;
+	builtin := false
 	if os.Getenv("NCP11_BUILTIN_FORCE") == "0" {
-		builtin = false;
+		builtin = false
 	} else if os.Getenv("NCP11_BUILTIN_FORCE") == "1" {
-		builtin = true;
+		builtin = true
 	}
 
 	return &BackendNamecoinPositive{
 		trace:          os.Getenv("NCP11_TRACE") == "1",
 		traceSensitive: os.Getenv("NCP11_TRACE_SENSITIVE") == "1",
-		builtin: builtin,
+		builtin:        builtin,
 	}, nil
 }
 
@@ -148,9 +148,10 @@ func (b *BackendNamecoinPositive) queryPkixName(name *pkix.Name) ([]*p11trustmod
 
 		stapledHeader := "Namecoin X.509 Certificate\n\nStapled: "
 
-		if name.SerialNumber == "Namecoin X.509 Certificate" {
+		switch {
+		case name.SerialNumber == "Namecoin X.509 Certificate":
 			stapled = nil
-		} else if strings.HasPrefix(name.SerialNumber, stapledHeader) {
+		case strings.HasPrefix(name.SerialNumber, stapledHeader):
 			stapledStr := strings.TrimPrefix(name.SerialNumber, stapledHeader)
 
 			err := json.Unmarshal([]byte(stapledStr), &stapled)
@@ -160,7 +161,7 @@ func (b *BackendNamecoinPositive) queryPkixName(name *pkix.Name) ([]*p11trustmod
 				}
 				return []*p11trustmod.CertificateData{}, nil
 			}
-		} else {
+		default:
 			if b.trace && b.traceSensitive {
 				log.Printf("ncp11 positive: PKIX SerialNumber had unexpected form, CommonName: %s\n", name.CommonName)
 			}
