@@ -160,14 +160,20 @@ func (b *BackendNamecoinPositive) queryPkixName(name *pkix.Name) ([]*p11trustmod
 		err := json.Unmarshal([]byte(stapledStr), &stapled)
 		if err != nil {
 			if b.trace && b.traceSensitive {
-				log.Printf("ncp11 positive: PKIX SerialNumber stapled data failed to unmarshal (%s), CommonName: %s\n", err, name.CommonName)
+				log.Printf(
+					"ncp11 positive: PKIX SerialNumber stapled data failed to unmarshal (%s), CommonName: %s\n",
+					err,
+					name.CommonName,
+				)
 			}
+
 			return []*p11trustmod.CertificateData{}, nil
 		}
 	default:
 		if b.trace && b.traceSensitive {
 			log.Printf("ncp11 positive: PKIX SerialNumber had unexpected form, CommonName: %s\n", name.CommonName)
 		}
+
 		return []*p11trustmod.CertificateData{}, nil
 	}
 
