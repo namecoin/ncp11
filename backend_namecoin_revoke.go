@@ -44,7 +44,7 @@ func NewBackendNamecoinRevoke() (p11trustmod.Backend, error) {
 
 func (b *BackendNamecoinRevoke) Info() (pkcs11.SlotInfo, error) {
 	slotInfo := pkcs11.SlotInfo{
-		SlotDescription: "Namecoin TLS Revocation Certificate Trust",
+		SlotDescription: "Namecoin X.509 Revocation Certificate Trust",
 		ManufacturerID:  "The Namecoin Project",
 		Flags:           pkcs11.CKF_TOKEN_PRESENT,
 		HardwareVersion: ncp11Version,
@@ -56,7 +56,7 @@ func (b *BackendNamecoinRevoke) Info() (pkcs11.SlotInfo, error) {
 
 func (b *BackendNamecoinRevoke) TokenInfo() (pkcs11.TokenInfo, error) {
 	tokenInfo := pkcs11.TokenInfo{
-		Label:              "Namecoin TLS Revoke Cert Trust",
+		Label:              "Namecoin X.509 Revoke Cert Trust",
 		ManufacturerID:     "The Namecoin Project",
 		Model:              "ncp11",
 		SerialNumber:       "1",
@@ -138,7 +138,7 @@ func (b *BackendNamecoinRevoke) QueryIssuerSerial(issuer *pkix.Name, serial *big
 
 	certData := &p11trustmod.CertificateData{
 		Certificate: &x509.Certificate{
-			Issuer: *issuer,
+			Issuer:       *issuer,
 			SerialNumber: serial,
 		},
 	}

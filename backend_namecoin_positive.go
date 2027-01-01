@@ -59,7 +59,7 @@ func NewBackendNamecoinPositive() (p11trustmod.Backend, error) {
 
 func (b *BackendNamecoinPositive) Info() (pkcs11.SlotInfo, error) {
 	slotInfo := pkcs11.SlotInfo{
-		SlotDescription: "Namecoin TLS Positive Certificate Trust",
+		SlotDescription: "Namecoin X.509 Positive Certificate Trust",
 		ManufacturerID:  "The Namecoin Project",
 		Flags:           pkcs11.CKF_TOKEN_PRESENT,
 		HardwareVersion: ncp11Version,
@@ -71,7 +71,7 @@ func (b *BackendNamecoinPositive) Info() (pkcs11.SlotInfo, error) {
 
 func (b *BackendNamecoinPositive) TokenInfo() (pkcs11.TokenInfo, error) {
 	tokenInfo := pkcs11.TokenInfo{
-		Label:              "Namecoin TLS Pos Cert Trust",
+		Label:              "Namecoin X.509 Pos Cert Trust",
 		ManufacturerID:     "The Namecoin Project",
 		Model:              "ncp11",
 		SerialNumber:       "1",
