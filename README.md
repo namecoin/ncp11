@@ -1,4 +1,4 @@
-# ncp11: Namecoin TLS Certificate Trust PKCS#11 Module
+# ncp11: Namecoin X.509 Certificate Trust PKCS#11 Module
 
 ## Build Instructions
 

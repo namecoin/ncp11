@@ -43,23 +43,23 @@ func NewBackendNamecoinPositive() (p11trustmod.Backend, error) {
 	// Default to false because builtin status causes Certificate Transparency
 	// errors in Firefox 135+. If we start getting reports of other TLS clients
 	// that prefer true, we can maybe try user-agent sniffing.
-	builtin := false;
+	builtin := false
 	if os.Getenv("NCP11_BUILTIN_FORCE") == "0" {
-		builtin = false;
+		builtin = false
 	} else if os.Getenv("NCP11_BUILTIN_FORCE") == "1" {
-		builtin = true;
+		builtin = true
 	}
 
 	return &BackendNamecoinPositive{
 		trace:          os.Getenv("NCP11_TRACE") == "1",
 		traceSensitive: os.Getenv("NCP11_TRACE_SENSITIVE") == "1",
-		builtin: builtin,
+		builtin:        builtin,
 	}, nil
 }
 
 func (b *BackendNamecoinPositive) Info() (pkcs11.SlotInfo, error) {
 	slotInfo := pkcs11.SlotInfo{
-		SlotDescription: "Namecoin TLS Positive Certificate Trust",
+		SlotDescription: "Namecoin X.509 Positive Certificate Trust",
 		ManufacturerID:  "The Namecoin Project",
 		Flags:           pkcs11.CKF_TOKEN_PRESENT,
 		HardwareVersion: ncp11Version,
@@ -71,7 +71,7 @@ func (b *BackendNamecoinPositive) Info() (pkcs11.SlotInfo, error) {
 
 func (b *BackendNamecoinPositive) TokenInfo() (pkcs11.TokenInfo, error) {
 	tokenInfo := pkcs11.TokenInfo{
-		Label:              "Namecoin TLS Pos Cert Trust",
+		Label:              "Namecoin X.509 Pos Cert Trust",
 		ManufacturerID:     "The Namecoin Project",
 		Model:              "ncp11",
 		SerialNumber:       "1",
@@ -143,38 +143,45 @@ func (b *BackendNamecoinPositive) QueryAll() ([]*p11trustmod.CertificateData, er
 }
 
 func (b *BackendNamecoinPositive) queryPkixName(name *pkix.Name) ([]*p11trustmod.CertificateData, error) {
-	if strings.HasPrefix(name.SerialNumber, "Namecoin TLS Certificate") {
-		stapled := map[string]string{}
-
-		stapledHeader := "Namecoin TLS Certificate\n\nStapled: "
-
-		if name.SerialNumber == "Namecoin TLS Certificate" {
-			stapled = nil
-		} else if strings.HasPrefix(name.SerialNumber, stapledHeader) {
-			stapledStr := strings.TrimPrefix(name.SerialNumber, stapledHeader)
-
-			err := json.Unmarshal([]byte(stapledStr), &stapled)
-			if err != nil {
-				if b.trace && b.traceSensitive {
-					log.Printf("ncp11 positive: PKIX SerialNumber stapled data failed to unmarshal (%s), CommonName: %s\n", err, name.CommonName)
-				}
-				return []*p11trustmod.CertificateData{}, nil
-			}
-		} else {
-			if b.trace && b.traceSensitive {
-				log.Printf("ncp11 positive: PKIX SerialNumber had unexpected form, CommonName: %s\n", name.CommonName)
-			}
-			return []*p11trustmod.CertificateData{}, nil
-		}
-
-		if b.trace && b.traceSensitive {
-			log.Printf("ncp11 positive: PKIX SerialNumber matched handler whitelist, CommonName: %s\n", name.CommonName)
-		}
-
-		return b.queryCommonName(name.CommonName, stapled)
+	if !strings.HasPrefix(name.SerialNumber, "Namecoin X.509 Certificate") {
+		return []*p11trustmod.CertificateData{}, nil
 	}
 
-	return []*p11trustmod.CertificateData{}, nil
+	stapled := map[string]string{}
+
+	stapledHeader := "Namecoin X.509 Certificate\n\nStapled: "
+
+	switch {
+	case name.SerialNumber == "Namecoin X.509 Certificate":
+		stapled = nil
+	case strings.HasPrefix(name.SerialNumber, stapledHeader):
+		stapledStr := strings.TrimPrefix(name.SerialNumber, stapledHeader)
+
+		err := json.Unmarshal([]byte(stapledStr), &stapled)
+		if err != nil {
+			if b.trace && b.traceSensitive {
+				log.Printf(
+					"ncp11 positive: PKIX SerialNumber stapled data failed to unmarshal (%s), CommonName: %s\n",
+					err,
+					name.CommonName,
+				)
+			}
+
+			return []*p11trustmod.CertificateData{}, nil
+		}
+	default:
+		if b.trace && b.traceSensitive {
+			log.Printf("ncp11 positive: PKIX SerialNumber had unexpected form, CommonName: %s\n", name.CommonName)
+		}
+
+		return []*p11trustmod.CertificateData{}, nil
+	}
+
+	if b.trace && b.traceSensitive {
+		log.Printf("ncp11 positive: PKIX SerialNumber matched handler whitelist, CommonName: %s\n", name.CommonName)
+	}
+
+	return b.queryCommonName(name.CommonName, stapled)
 }
 
 func (b *BackendNamecoinPositive) queryCommonName(name string, stapled map[string]string) ([]*p11trustmod.CertificateData, error) {
